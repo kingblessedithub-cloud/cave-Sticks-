@@ -1,0 +1,158 @@
+
+  <link rel="stylesheet" href="style.css">
+  
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cave Sticks App</title>
+    <!-- Linked external CSS file -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Lock Screen -->
+    <div class="container" id="login-container">
+        <h1>Cave Sticks</h1>
+        <div class="card">
+            <label for="password-input">Enter Passcode</label>
+            <input type="password" id="password-input" placeholder="Password...">
+            <button onclick="unlockApp()">Unlock App</button>
+            <div id="error-msg" class="error-msg">Access Denied. Incorrect Password.</div>
+        </div>
+    </div>
+
+    <!-- Animated Welcome Screen -->
+    <div id="welcome-overlay">
+        <div class="welcome-title">Welcome</div>
+        <div class="welcome-name" id="user-name-display">User</div>
+    </div>
+
+    <!-- Main App -->
+    <div class="container" id="app-container">
+        <h1>Cave Sticks Translator</h1>
+
+        <div class="card">
+            <label for="english-text">English Text</label>
+            <textarea id="english-text" placeholder="Type English here..."></textarea>
+            <div class="controls">
+                <button onclick="clearAll()" class="secondary">Clear</button>
+                <button onclick="copyText('english-text')">Copy English</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <label for="cipher-text">Cave Sticks</label>
+            <textarea id="cipher-text" placeholder="Type cave sticks or view output..."></textarea>
+            <div class="controls">
+                <button onclick="clearAll()" class="secondary">Clear</button>
+                <button onclick="copyText('cipher-text')">Copy Cave Sticks</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const USERS = {
+            "Deadpoet": "Desmond",
+            "Carpe diem": "Bless"
+        };
+
+        function unlockApp() {
+            const val = document.getElementById('password-input').value.trim();
+            const error = document.getElementById('error-msg');
+            
+            if (USERS[val]) {
+                error.style.display = 'none';
+                const userName = USERS[val];
+                document.getElementById('user-name-display').innerText = userName;
+
+                document.getElementById('login-container').style.display = 'none';
+
+                const overlay = document.getElementById('welcome-overlay');
+                overlay.style.display = 'flex';
+                overlay.classList.add('animate-welcome');
+
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                    const app = document.getElementById('app-container');
+                    app.style.display = 'flex';
+                    app.classList.add('fade-in-app');
+                }, 2000);
+
+            } else {
+                error.style.display = 'block';
+            }
+        }
+
+        document.getElementById('password-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') unlockApp();
+        });
+
+        const ALPHABET_MAP = {
+            'A': '∘', 
+            'B': '¥', 
+            'C': '⚡', 
+            'D': '†', 
+            'E': 'Δ', 
+            'F': '≡', 
+            'G': '∇', 
+            'H': '∞', 
+            'I': '×',
+            'J': '∫', 
+            'K': '⋄', 
+            'L': 'Ƶ', 
+            'M': 'Ω', 
+            'N': '≈', 
+            'O': '•', 
+            'P': 'Ψ', 
+            'Q': 'Φ', 
+            'R': 'λ', 
+            'S': 'ℵ', 
+            'T': 'Þ', 
+            'U': '∧', 
+            'V': '∀', 
+            'W': 'σ', 
+            'X': '⊗', 
+            'Y': '∂', 
+            'Z': '∃'
+        };
+
+        const REVERSE_MAP = {};
+        for (const [key, value] of Object.entries(ALPHABET_MAP)) {
+            REVERSE_MAP[value] = key;
+        }
+
+        const englishInput = document.getElementById('english-text');
+        const cipherInput = document.getElementById('cipher-text');
+
+        englishInput.addEventListener('input', () => {
+            let translated = '';
+            for (let char of englishInput.value) {
+                const upper = char.toUpperCase();
+                translated += ALPHABET_MAP[upper] || char;
+            }
+            cipherInput.value = translated;
+        });
+
+        cipherInput.addEventListener('input', () => {
+            let translated = '';
+            for (let char of cipherInput.value) {
+                translated += REVERSE_MAP[char] || char;
+            }
+            englishInput.value = translated;
+        });
+
+        function clearAll() {
+            englishInput.value = '';
+            cipherInput.value = '';
+        }
+
+        function copyText(id) {
+            const el = document.getElementById(id);
+            el.select();
+            navigator.clipboard.writeText(el.value);
+        }
+    </script>
+</body>
+</html>
